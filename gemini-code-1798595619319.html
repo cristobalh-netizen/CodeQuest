@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CodeQuest — Aprende a Programar</title>
+<style>
+  :root {
+    --bg: #0d1117;
+    --panel: #161b22;
+    --panel-2: #1c222b;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --accent: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+    --gold: #f1c40f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  aside {
+    width: 270px;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+  .brand { font-size: 1.35rem; font-weight: 800; color: var(--accent); letter-spacing: 0.4px; }
+  .brand span { color: var(--purple); }
+  .stats-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.88rem;
+  }
+  .xp-bar {
+    height: 8px;
+    background: #0d1117;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--purple)); width: 0%; transition: width .3s; }
+  .lang-list { display: flex; flex-direction: column; gap: 6px; }
+  .lang-btn {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    padding: 10px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: .15s;
+  }
+  .lang-btn:hover { background: var(--panel-2); }
+  .lang-btn.active { background: var(--panel-2); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  .badge-pill {
+    font-size: 0.7rem;
+    padding: 2px 6px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+  .b-master { background: rgba(241,196,15,.18); color: var(--gold); border: 1px solid var(--gold); }
+  .b-legend { background: rgba(188,140,255,.2); color: var(--purple); border: 1px solid var(--purple); }
+  /* Main */
+  main { flex: 1; padding: 24px 28px; overflow-y: auto; max-width: 1050px; }
+  header.lang-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .tab-btn {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .tab-btn.active { background: var(--accent); color: #0d1117; border-color: var(--accent); }
+  .tab-btn.master-tab { border-color: var(--gold); color: var(--gold); }
+  .tab-btn.master-tab.active { background: var(--gold); color: #0d1117; }
+  .tab-btn.legend-tab { border-color: var(--purple); color: var(--purple); }
+  .tab-btn.legend-tab.active { background: var(--purple); color: #0d1117; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card h3 { margin-bottom: 8px; color: var(--accent); }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-bottom: 16px; }
+  pre {
+    background: #090c10;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    overflow-x: auto;
+    font-family: "SFMono-Regular", Consolas, monospace;
+    font-size: 0.88rem;
+    color: #c9d1d9;
+    margin: 10px 0;
+  }
+  .console-out {
+    background: #000;
+    color: var(--green);
+    font-family: monospace;
+    font-size: 0.85rem;
+    padding: 10px;
+    border-radius: 6px;
+    margin-top: 8px;
+    white-space: pre-wrap;
+    display: none;
+  }
+  button.action {
+    background: var(--accent);
+    color: #0d1117;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 7px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 6px;
+  }
+  button.action.green { background: var(--green); }
+  button.action.gold { background: var(--gold); }
+  button.action.purple { background: var(--purple); }
+  button.action.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+  textarea, input[type="text"] {
+    width: 100%;
+    background: #090c10;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    font-family: monospace;
+    font-size: 0.9rem;
+    margin-top: 8px;
+  }
+  .opt-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin: 6px 0;
+    cursor: pointer;
+  }
+  .opt-btn:hover { border-color: var(--accent); }
+  .opt-btn.selected { border-color: var(--accent); background: rgba(88,166,255,0.18); }
+  .opt-btn.correct { border-color: var(--green); background: rgba(63,185,80,0.18); }
+  .opt-btn.wrong { border-color: var(--red); background: rgba(248,81,73,0.18); }
+  .feedback { margin-top: 8px; font-size: 0.9rem; font-weight: 600; }
+  .timer-box {
+    display: inline-block;
+    background: #090c10;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-family: monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+  .q-block {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 760px) {
+    body { flex-direction: column; }
+    aside { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<aside>
+  <div>
+    <div class="brand">Code<span>Quest</span></div>
+    <div style="font-size:0.8rem;color:var(--muted);">Aprende los 6 lenguajes clave para Apps y Juegos</div>
+  </div>
+
+  <div class="stats-box">
+    <div><strong>Nivel <span id="lvl">1</span></strong> · <span id="xp">0</span> XP</div>
+    <div class="xp-bar"><div class="xp-fill" id="xpFill"></div></div>
+    <div style="margin-top:8px;color:var(--muted);">
+      Sellos Maestro: <strong id="masterCount" style="color:var(--gold)">0</strong>/6<br>
+      Sellos Leyenda: <strong id="legendCount" style="color:var(--purple)">0</strong>/6
+    </div>
+  </div>
+
+  <div class="lang-list" id="langList"></div>
+</aside>
+
+<main>
+  <header class="lang-head">
+    <div>
+      <h1 id="langTitle">Python</h1>
+      <div id="langSub" style="color:var(--muted);font-size:0.9rem;"></div>
+    </div>
+    <div id="langBadges"></div>
+  </header>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn active" onclick="setTab('learn')">📚 Lecciones</button>
+    <button class="tab-btn" onclick="setTab('challenge')">💻 Reto</button>
+    <button class="tab-btn" onclick="setTab('quiz')">❓ Preguntas & V/F</button>
+    <button class="tab-btn master-tab" onclick="setTab('master')">🏆 Prueba Maestra (30m)</button>
+    <button class="tab-btn legend-tab" onclick="setTab('legend')">🔥 Etapa Leyenda (95%+)</button>
+  </div>
+
+  <div id="content"></div>
+</main>
+
+<script>
+const STORAGE_KEY = "codequest_state_v3";
+let state = { xp: 0, completedChallenges: {}, mastered: {}, legend: {}, bestScores: {} };
+try {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (saved) state = Object.assign(state, JSON.parse(saved));
+} catch (e) {}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  updateStats();
+}
+
+const DATA = {
+  python: {
+    name: "Python", icon: "🐍",
+    sub: "Ideal para automatización, IA, backend y prototipos rápidos de juegos.",
+    apps: "Django, FastAPI, análisis de datos, IA/ML y scripts.",
+    games: "Pygame, Ren'Py (novelas visuales) y herramientas internas de estudios.",
+    lessons: [
+      { t: "Variables y salida", c: `nombre = "Player1"\nvida = 100\nprint(f"{nombre} tiene {vida} HP")`, out: "Player1 tiene 100 HP" },
+      { t: "Listas y bucles", c: `inventario = ["Espada", "Poción"]\nfor item in inventario:\n    print("Item:", item)`, out: "Item: Espada\nItem: Poción" },
+      { t: "Funciones", c: `def danio(base, critico=False):\n    return base * 2 if critico else base\nprint(danio(15, True))`, out: "30" }
+    ],
+    challenge: {
+      desc: "Escribe una función llamada `saludar(nombre)` que retorne un saludo usando `return`.",
+      keywords: ["def ", "saludar", "return"],
+      solution: "def saludar(nombre):\n    return f'Hola {nombre}'"
+    },
+    quiz: [
+      { q: "¿Qué palabra clave define una función en Python?", opts: ["func", "def", "function"], a: 1 },
+      { q: "¿Qué estructura mantiene pares clave-valor?", opts: ["list", "tuple", "dict"], a: 2 },
+      { q: "Python usa llaves `{}` para delimitar bloques de código.", vf: true, a: false }
+    ],
+    legendCase: {
+      title: "Bug crítico en App Backend (Django/FastAPI)",
+      desc: "Tu API de inventario permite usar un objeto mutable como argumento por defecto `def agregar(item, mochila=[])` y los jugadores comparten los mismos ítems entre partidas.",
+      code: `def agregar_item(item, mochila=[]):\n    mochila.append(item)\n    return mochila`,
+      hint: "Usa `None` como valor por defecto y crea la lista dentro de la función.",
+      keywords: ["none", "if ", "[]"],
+      explain: "En Python los argumentos por defecto se evalúan una sola vez al definir la función. Usar `mochila=None` y luego `if mochila is None: mochila = []` evita compartir estado entre llamadas."
+    }
+  },
+  javascript: {
+    name: "JavaScript", icon: "⚡",
+    sub: "El rey de la web, apps móviles (React Native) y juegos en navegador.",
+    apps: "React, Vue, Node.js, Electron y apps web progresivas.",
+    games: "Phaser, Three.js (3D en navegador) y Canvas 2D.",
+    lessons: [
+      { t: "Constantes y template strings", c: `const jugador = "Aria";\nlet puntaje = 50;\nconsole.log(\`\${jugador}: \${puntaje} pts\`);`, out: "Aria: 50 pts" },
+      { t: "Arrow functions y map", c: `const nums = [1, 2, 3];\nconst dobles = nums.map(n => n * 2);\nconsole.log(dobles);`, out: "[2, 4, 6]" },
+      { t: "Async / Await", c: `async function cargarDatos() {\n  return "Nivel cargado";\n}\ncargarDatos().then(console.log);`, out: "Nivel cargado" }
+    ],
+    challenge: {
+      desc: "Escribe una función flecha `sumar` que reciba `(a, b)` y retorne la suma.",
+      keywords: ["const", "sumar", "=>", "+"],
+      solution: "const sumar = (a, b) => a + b;"
+    },
+    quiz: [
+      { q: "¿Qué operador compara valor y tipo estrictamente?", opts: ["==", "===", "="], a: 1 },
+      { q: "¿Qué método agrega un elemento al final de un Array?", opts: ["push()", "pop()", "shift()"], a: 0 },
+      { q: "`const` impide reasignar la variable.", vf: true, a: true }
+    ],
+    legendCase: {
+      title: "Congelamiento de UI en Juego Canvas",
+      desc: "Al cargar texturas dentro de `requestAnimationFrame` con un `while` bloqueante, el navegador deja de responder (se bloquea el Event Loop).",
+      code: `function loop() {\n  while (!texturaLista) { /* espera */ }\n  dibujar();\n  requestAnimationFrame(loop);\n}`,
+      hint: "Reemplaza el bucle síncrono por `async/await`, `Promise` o eventos `onload`.",
+      keywords: ["async", "await", "promise", "onload", "if"],
+      explain: "JavaScript es monohilo. Nunca bloquees el Event Loop con un `while`. Usa `if (texturaLista)` o carga asíncrona con `Promise`/`onload`."
+    }
+  },
+  csharp: {
+    name: "C#", icon: "💜",
+    sub: "Estándar profesional para apps .NET y videojuegos en Unity.",
+    apps: "ASP.NET Core, apps empresariales y MAUI.",
+    games: "Unity (2D y 3D en PC, consola y móvil).",
+    lessons: [
+      { t: "Tipos y Console.WriteLine", c: `string hero = "Link";\nint hp = 100;\nConsole.WriteLine(\$"{hero} HP: {hp}");`, out: "Link HP: 100" },
+      { t: "Clases en Unity/C#", c: `public class Enemigo {\n  public int Vida { get; set; } = 50;\n}`, out: "(Clase compilada correctamente)" },
+      { t: "Listas genéricas", c: `List<string> armas = new List<string>() {"Arco"};\narmas.Add("Espada");`, out: "armas.Count == 2" }
+    ],
+    challenge: {
+      desc: "Declara una variable entera `public int velocidad = 5;` (o similar).",
+      keywords: ["int", "velocidad", "="],
+      solution: "public int velocidad = 5;"
+    },
+    quiz: [
+      { q: "¿Qué motor usa C# como lenguaje principal?", opts: ["Unreal", "Unity", "Godot clásico"], a: 1 },
+      { q: "¿Qué método de Unity se ejecuta en cada frame?", opts: ["Start()", "Update()", "Awake()"], a: 1 },
+      { q: "En C# las variables no requieren declarar tipo nunca.", vf: true, a: false }
+    ],
+    legendCase: {
+      title: "Caída de FPS en Unity por Garbage Collector",
+      desc: "Tu juego da tirones cada pocos segundos porque dentro de `Update()` haces `GetComponent` y concatenas strings creando basura en memoria cada frame.",
+      code: `void Update() {\n  var rb = GetComponent<Rigidbody>();\n  textoUI.text = "Pos: " + transform.position.ToString();\n}`,
+      hint: "Cachea `GetComponent` en `Start()`/`Awake()` y actualiza la UI solo cuando cambie el valor.",
+      keywords: ["start", "awake", "cache", "fixedupdate", "stringbuilder"],
+      explain: "Cachear referencias en `Awake()`/`Start()`, usar `FixedUpdate()` para física y evitar asignaciones por frame reduce drásticamente las pausas del GC."
+    }
+  },
+  cpp: {
+    name: "C++", icon: "⚙️",
+    sub: "Máximo rendimiento para motores gráficos, Unreal Engine y sistemas.",
+    apps: "Navegadores, bases de datos, sistemas embebidos y alto rendimiento.",
+    games: "Unreal Engine, motores propios AAA y librerías gráficas.",
+    lessons: [
+      { t: "Salida básica", c: `#include <iostream>\nint main() {\n  std::cout << "Hola C++" << std::endl;\n}`, out: "Hola C++" },
+      { t: "Vectores", c: `#include <vector>\nstd::vector<int> puntos = {10, 20, 30};`, out: "puntos.size() == 3" },
+      { t: "Referencias", c: `void curar(int& vida) { vida += 20; }`, out: "vida modificada por referencia" }
+    ],
+    challenge: {
+      desc: "Escribe un encabezado de función que reciba una referencia entera `int&`.",
+      keywords: ["void", "int&"],
+      solution: "void subirVida(int& vida) { vida += 10; }"
+    },
+    quiz: [
+      { q: "¿Qué motor AAA usa C++ como lenguaje central?", opts: ["Unreal Engine", "Ren'Py", "Phaser"], a: 0 },
+      { q: "¿Qué puntero inteligente evita fugas de memoria automáticamente?", opts: ["std::unique_ptr", "raw*", "malloc"], a: 0 },
+      { q: "Pasar por referencia (`&`) evita copiar objetos grandes.", vf: true, a: true }
+    ],
+    legendCase: {
+      title: "Fuga de memoria (Memory Leak) en Motor C++",
+      desc: "Cada vez que aparece un enemigo haces `new Enemigo()` pero nunca llamas a `delete`, agotando la RAM tras 15 minutos de juego.",
+      code: `void spawn() {\n  Enemigo* e = new Enemigo();\n  // nunca se libera\n}`,
+      hint: "Usa `std::unique_ptr` o `std::shared_ptr` (RAII) o llama `delete` al destruir.",
+      keywords: ["unique_ptr", "shared_ptr", "smart", "delete", "raii"],
+      explain: "En C++ moderno se prefiere RAII con `std::unique_ptr` / `std::shared_ptr` para que la memoria se libere automáticamente al salir de ámbito."
+    }
+  },
+  java: {
+    name: "Java", icon: "☕",
+    sub: "Robustez multiplataforma para empresas, Android y Minecraft.",
+    apps: "Spring Boot, Android clásico y sistemas bancarios.",
+    games: "Minecraft (Java Edition) y libGDX.",
+    lessons: [
+      { t: "Método main", c: `public class Main {\n  public static void main(String[] args) {\n    System.out.println("Hola Java");\n  }\n}`, out: "Hola Java" },
+      { t: "ArrayList", c: `ArrayList<String> lista = new ArrayList<>();\nlista.add("Item 1");`, out: "lista.size() == 1" },
+      { t: "Control de excepciones", c: `try { int x = 10/0; } catch (ArithmeticException e) {\n  System.out.println("Error controlado");\n}`, out: "Error controlado" }
+    ],
+    challenge: {
+      desc: "Escribe un `System.out.println` que imprima un mensaje.",
+      keywords: ["system.out.println"],
+      solution: 'System.out.println("Listo");'
+    },
+    quiz: [
+      { q: "¿Qué máquina virtual ejecuta bytecode de Java?", opts: ["JVM", "CLR", "V8"], a: 0 },
+      { q: "¿Qué palabra clave hereda de una clase en Java?", opts: ["implements", "extends", "inherits"], a: 1 },
+      { q: "En Java los `String` son inmutables.", vf: true, a: true }
+    ],
+    legendCase: {
+      title: "NullPointerException en App Android/Spring",
+      desc: "Al consultar un usuario inexistente, tu servicio devuelve `null` y el controlador hace `usuario.getNombre().toUpperCase()`, tumbando la petición con error 500.",
+      code: `public String obtenerNombre(Long id) {\n  Usuario u = repo.find(id); // puede ser null\n  return u.getNombre();\n}`,
+      hint: "Usa `Optional<Usuario>` o valida `if (u != null)` antes de acceder.",
+      keywords: ["optional", "null", "if "],
+      explain: "Validar con `if (u != null)` o devolver `Optional<Usuario>` previene `NullPointerException` y hace el contrato de la API explícito."
+    }
+  },
+  gdscript: {
+    name: "GDScript", icon: "🤖",
+    sub: "Lenguaje ágil tipo Python creado especialmente para Godot Engine.",
+    apps: "Herramientas interactivas y prototipos visuales hechos en Godot.",
+    games: "Juegos 2D y 3D completos en Godot Engine.",
+    lessons: [
+      { t: "Nodos y _ready", c: `extends Node2D\nfunc _ready():\n\tprint("Escena lista")`, out: "Escena lista" },
+      { t: "Movimiento en _process", c: `var velocidad = 200\nfunc _process(delta):\n\tposition.x += velocidad * delta`, out: "(Movimiento suave independiente de FPS)" },
+      { t: "Señales", c: `signal moneda_recogida(valor)\nfunc recoger():\n\temit_signal("moneda_recogida", 1)`, out: "Señal emitida: 1" }
+    ],
+    challenge: {
+      desc: "Escribe la función `_process(delta)` multiplicando una velocidad por `delta`.",
+      keywords: ["func", "_process", "delta"],
+      solution: "func _process(delta):\n\tposition.x += 100 * delta"
+    },
+    quiz: [
+      { q: "¿Para qué sirve `delta` en `_process(delta)`?", opts: ["Cambiar de escena", "Hacer el movimiento independiente de los FPS", "Borrar nodos"], a: 1 },
+      { q: "¿Qué palabra clave define una señal en Godot?", opts: ["signal", "event", "emit"], a: 0 },
+      { q: "GDScript usa indentación similar a Python.", vf: true, a: true }
+    ],
+    legendCase: {
+      title: "Velocidad distinta en PCs de 60Hz y 144Hz (Godot)",
+      desc: "Tu personaje corre el doble de rápido en monitores de 144Hz porque sumas `position.x += 5` sin multiplicar por `delta`.",
+      code: `func _process(delta):\n\tposition.x += 5`,
+      hint: "Multiplica la velocidad por `delta` (y usa `_physics_process` para `CharacterBody2D`).",
+      keywords: ["delta", "physics_process"],
+      explain: "Multiplicar por `delta` convierte píxeles/frame en píxeles/segundo, logrando velocidad constante en cualquier monitor."
+    }
+  }
+};
+
+function buildMasterQuestions(langKey) {
+  const L = DATA[langKey];
+  const name = L.name;
+  return {
+    mc: [
+      { q: `[\${name}] ¿Cuál es una práctica clave para evitar errores de lógica en aplicaciones grandes?`, opts: ["Usar solo variables globales", "Modularizar en funciones cohesivas con responsabilidad única", "Duplicar código en cada archivo"], a: 1 },
+      { q: `[\${name}] En un bucle de juego, ¿qué objetivo tiene usar delta time (dt)?`, opts: ["Aumentar el consumo de GPU", "Hacer la simulación independiente de los FPS", "Desactivar colisiones"], a: 1 },
+      { q: `[\${name}] ¿Cuál es la complejidad temporal típica de buscar en una tabla hash / diccionario promedio?`, opts: ["O(1)", "O(n²)", "O(n!)"], a: 0 },
+      { q: `[\${name}] ¿Qué principio recomienda no repetir lógica idéntica en múltiples módulos?`, opts: ["DRY (Don't Repeat Yourself)", "YOLO", "FIFO"], a: 0 },
+      { q: `[\${name}] Para evitar condiciones de carrera (race conditions) en sistemas concurrentes se usa:`, opts: ["Sincronización (mutex/locks/canales)", "Eliminar comentarios", "Aumentar el tamaño de pantalla"], a: 0 },
+      { q: `[\${name}] ¿Qué estructura es ideal para implementar un historial de acciones 'Deshacer' (Undo)?`, opts: ["Cola (Queue)", "Pila (Stack - LIFO)", "Grafo completo"], a: 1 },
+      { q: `[\${name}] ¿Por qué es crítico validar entradas del usuario en un backend o app?`, opts: ["Para prevenir inyecciones y estados corruptos", "Para hacer el código más lento", "Solo por estética"], a: 0 },
+      { q: `[\${name}] ¿Qué patrón de diseño reduce la creación constante de objetos como balas o partículas?`, opts: ["Object Pool", "God Object", "Spaghetti Code"], a: 0 },
+      { q: `[\${name}] En depuración profesional, ¿qué herramienta permite inspeccionar el estado exacto en ejecución?`, opts: ["Breakpoints y debugger", "Renombrar carpetas", "Borrar el repositorio"], a: 0 },
+      { q: `[\${name}] ¿Qué mide una prueba unitaria (unit test)?`, opts: ["El comportamiento aislado de una función o módulo", "El color del monitor", "La velocidad del Wi-Fi"], a: 0 }
+    ],
+    vf: [
+      { q: `[\${name}] El código limpio prioriza la legibilidad para otros desarrolladores, no solo que funcione.`, a: true },
+      { q: `[\${name}] Guardar contraseñas en texto plano en la base de datos es una práctica segura.`, a: false },
+      { q: `[\${name}] Una fuga de memoria ocurre cuando se reserva memoria que nunca se libera ni se recolecta.`, a: true },
+      { q: `[\${name}] Capturar una excepción con un bloque vacío y ocultarla facilita encontrar bugs.`, a: false },
+      { q: `[\${name}] En juegos, desacoplar la lógica física de la renderización mejora la estabilidad.`, a: true },
+      { q: `[\${name}] Optimizar prematuramente antes de perfilar (profiling) siempre es la mejor decisión.`, a: false },
+      { q: `[\${name}] Usar control de versiones (Git) permite revertir cambios y colaborar de forma segura.`, a: true },
+      { q: `[\${name}] Un algoritmo O(n²) suele escalar mejor que uno O(n log n) para millones de datos.`, a: false }
+    ],
+    dev: [
+      {
+        q: `[\${name}] Desarrollo 1: Explica brevemente cómo evitarías un error crítico o caída de rendimiento en una app o juego hecho con ${name} (menciona al menos un concepto como cache, pool, async, try/catch, validación o delta).`, keywords: ["cache", "pool", "async", "try", "valid", "delta", "memoria", "error", "log", "test", "referencia", "null", "optional"] }, { q: `[${name}] Desarrollo 2: Escribe una mini función o pseudocódigo en \${name} que reciba un valor (ej. vida o daño) y valide que no sea menor que 0 (clamp o if).`,
+        keywords: ["if", "return", "0", "max", "clamp", "<"]
+      }
+    ]
+  };
+}
+
+let currentLang = "python";
+let currentTab = "learn";
+let timerInterval = null;
+let examSeconds = 1800;
+let examActive = false;
+
+function updateStats() {
+  const lvl = Math.floor(state.xp / 250) + 1;
+  const pct = ((state.xp % 250) / 250) * 100;
+  document.getElementById("lvl").textContent = lvl;
+  document.getElementById("xp").textContent = state.xp;
+  document.getElementById("xpFill").style.width = pct + "%";
+  document.getElementById("masterCount").textContent = Object.keys(state.mastered).length;
+  document.getElementById("legendCount").textContent = Object.keys(state.legend).length;
+}
+
+function renderSidebar() {
+  const el = document.getElementById("langList");
+  el.innerHTML = "";
+  Object.keys(DATA).forEach(key => {
+    const L = DATA[key];
+    const btn = document.createElement("button");
+    btn.className = "lang-btn" + (key === currentLang ? " active" : "");
+    let badges = "";
+    if (state.legend[key]) badges += `<span class="badge-pill b-legend">🔥</span> `;
+    else if (state.mastered[key]) badges += `<span class="badge-pill b-master">🏆</span>`;
+    btn.innerHTML = `<span>\${L.icon} ${L.name}</span><span>${badges}</span>`;
+    btn.onclick = () => { stopTimer(); currentLang = key; renderAll(); };
+    el.appendChild(btn);
+  });
+}
+
+function setTab(t) {
+  stopTimer();
+  currentTab = t;
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  const map = { learn: 0, challenge: 1, quiz: 2, master: 3, legend: 4 };
+  document.querySelectorAll(".tab-btn")[map[t]].classList.add("active");
+  renderContent();
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+  examActive = false;
+}
+
+function renderAll() {
+  updateStats();
+  renderSidebar();
+  const L = DATA[currentLang];
+  document.getElementById("langTitle").textContent = `${L.icon}${L.name}`;
+  document.getElementById("langSub").textContent = L.sub;
+  let b = "";
+  if (state.mastered[currentLang]) b += `<span class="badge-pill b-master">🏆 Maestro \${L.name}</span> `;
+  if (state.legend[currentLang]) b += `<span class="badge-pill b-legend">🔥 Leyenda \${L.name}</span>`;
+  document.getElementById("langBadges").innerHTML = b;
+  renderContent();
+}
+
+function renderContent() {
+  const L = DATA[currentLang];
+  const c = document.getElementById("content");
+
+  if (currentTab === "learn") {
+    let html = `
+      <div class="grid-2">
+        <div class="card"><h3>📱 Para Aplicaciones</h3><p>\${L.apps}</p></div>
+        <div class="card"><h3>🎮 Para Videojuegos</h3><p>\${L.games}</p></div>
+      </div>
+    `;
+    L.lessons.forEach((les, i) => {
+      html += `
+        <div class="card">
+          <h3>Lección ${i + 1}:${les.t}</h3>
+          <pre>\${les.c}</pre>
+          <button class="action green" onclick="document.getElementById('out-\${i}').style.display='block'">▶ Ejecutar / Probar</button>
+          <div class="console-out" id="out-${i}">${les.out}</div>
+        </div>
+      `;
+    });
+    c.innerHTML = html;
+  }
+
+  else if (currentTab === "challenge") {
+    const done = state.completedChallenges[currentLang];
+    c.innerHTML = `
+      <div class="card">
+        <h3>💻 Reto práctico de ${L.name}${done ? '<span style="color:var(--green)">(Completado ✅)</span>' : ''}</h3>
+        <p>\${L.challenge.desc}</p>
+        <textarea id="chalInput" rows="5" placeholder="Escribe tu código aquí..."></textarea>
+        <button class="action" onclick="checkChallenge()">Comprobar (+100 XP)</button>
+        <button class="action secondary" onclick="document.getElementById('chalSol').style.display='block'">Ver ejemplo de solución</button>
+        <div id="chalFeedback" class="feedback"></div>
+        <pre id="chalSol" style="display:none">\${L.challenge.solution}</pre>
+      </div>
+    `;
+  }
+
+  else if (currentTab === "quiz") {
+    let html = `<div class="card"><h3>❓ Preguntas rápidas y Verdadero/Falso (\${L.name})</h3>`;
+    L.quiz.forEach((q, idx) => {
+      html += `<div class="q-block"><p><strong>${idx + 1}.${q.q}</strong></p>`;
+      if (q.vf) {
+        html += `
+          <button class="opt-btn" onclick="checkQuick(this, \${q.a === true})">Verdadero</button>
+          <button class="opt-btn" onclick="checkQuick(this, \${q.a === false})">Falso</button>
+        `;
+      } else {
+        q.opts.forEach((o, oi) => {
+          html += `<button class="opt-btn" onclick="checkQuick(this, ${oi === q.a})">${o}</button>`;
+        });
+      }
+      html += `</div>`;
+    });
+    html += `</div>`;
+    c.innerHTML = html;
+  }
+
+  else if (currentTab === "master") {
+    const best = state.bestScores[currentLang] || 0;
+    c.innerHTML = `
+      <div class="card">
+        <h3>🏆 Prueba Maestra de \${L.name}</h3>
+        <p style="margin-bottom:10px;color:var(--muted);">
+          <strong>30 minutos</strong> · <strong>20 preguntas</strong> (10 Opción Múltiple + 8 Verdadero/Falso + 2 Desarrollo).<br>
+          Apruebas con <strong>80% o más</strong> (Sello Maestro). Con <strong>95% o más</strong> desbloqueas la <strong>Etapa Leyenda</strong>.
+        </p>
+        <p style="margin-bottom:12px;">Tu mejor puntaje en \${L.name}: <strong style="color:var(--gold)">\${best}%</strong></p>
+        <button class="action gold" onclick="startMasterExam()">▶ Iniciar Prueba Maestra (30:00)</button>
+      </div>
+      <div id="examArea"></div>
+    `;
+  }
+
+  else if (currentTab === "legend") {
+    if (!state.mastered[currentLang] || (state.bestScores[currentLang] || 0) < 95) {
+      c.innerHTML = `
+        <div class="card" style="border-color:var(--purple);">
+          <h3 style="color:var(--purple);">🔒 Etapa Leyenda Bloqueada</h3>
+          <p>Para acceder a los casos reales de bugs y problemas de producción en <strong>\${L.name}</strong>, debes obtener <strong>95% o más</strong> en la <strong>Prueba Maestra</strong>.</p>
+          <p style="margin-top:8px;color:var(--muted);">Tu mejor puntaje actual: <strong>\${state.bestScores[currentLang] || 0}%</strong></p>
+          <button class="action gold" style="margin-top:12px;" onclick="setTab('master')">Ir a la Prueba Maestra</button>
+        </div>
+      `;
+      return;
+    }
+    const lc = L.legendCase;
+    c.innerHTML = `
+      <div class="card" style="border-color:var(--purple);">
+        <h3 style="color:var(--purple);">🔥 Etapa Leyenda: \${lc.title}</h3>
+        <p style="margin-bottom:10px;">\${lc.desc}</p>
+        <pre>\${lc.code}</pre>
+        <p style="font-size:0.9rem;color:var(--muted);margin-top:8px;">Describe cómo solucionarías este problema real:</p>
+        <textarea id="legendInput" rows="4" placeholder="Escribe tu diagnóstico y solución técnica..."></textarea>
+        <button class="action purple" onclick="checkLegend()">Validar Solución (+500 XP)</button>
+        <button class="action secondary" onclick="document.getElementById('legHint').style.display='block'">Ver pista</button>
+        <div id="legHint" style="display:none;margin-top:8px;color:var(--yellow);font-size:0.9rem;">💡 Pista: \${lc.hint}</div>
+        <div id="legFeedback" class="feedback"></div>
+      </div>
+    `;
+  }
+}
+
+function checkChallenge() {
+  const val = document.getElementById("chalInput").value.toLowerCase();
+  const L = DATA[currentLang];
+  const ok = L.challenge.keywords.every(k => val.includes(k.toLowerCase()));
+  const fb = document.getElementById("chalFeedback");
+  if (ok) {
+    if (!state.completedChallenges[currentLang]) {
+      state.completedChallenges[currentLang] = true;
+      state.xp += 100;
+      saveState();
+      renderSidebar();
+    }
+    fb.style.color = "var(--green)";
+    fb.textContent = "✅ ¡Correcto! Reto superado (+100 XP).";
+  } else {
+    fb.style.color = "var(--red)";
+    fb.textContent = "❌ Aún falta algo. Revisa las palabras clave requeridas o mira la solución.";
+  }
+}
+
+function checkQuick(btn, isCorrect) {
+  const parent = btn.parentElement;
+  if (parent.dataset.answered) return;
+  parent.dataset.answered = "1";
+  btn.classList.add(isCorrect ? "correct" : "wrong");
+  if (isCorrect) {
+    state.xp += 25;
+    saveState();
+  }
+}
+
+function startMasterExam() {
+  stopTimer();
+  examActive = true;
+  examSeconds = 1800;
+  const qs = buildMasterQuestions(currentLang);
+  const area = document.getElementById("examArea");
+  let html = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong>Prueba Maestra en curso (20 preguntas)</strong>
+        <span class="timer-box" id="examTimer">30:00</span>
+      </div>
+      <h4 style="margin:12px 0;color:var(--accent);">Parte 1: Opción Múltiple (10)</h4>
+  `;
+  qs.mc.forEach((q, i) => {
+    html += `<div class="q-block"><p><strong>${i + 1}.${q.q}</strong></p>`;
+    q.opts.forEach((o, oi) => {
+      html += `<label style="display:block;margin:6px 0;cursor:pointer;"><input type
